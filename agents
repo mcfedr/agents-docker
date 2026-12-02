@@ -6,9 +6,12 @@
 # call, so repeated use of the same directory shares a single container.
 #
 # Usage:
-#   agents            attach a shell (creating the container if needed)
-#   agents restart    recreate the container (e.g. to pick up a rebuilt image)
-#   agents stop       stop and remove the container for this directory
+#   agents [N]            attach a shell (creating the container if needed)
+#   agents [N] restart    recreate the container (e.g. to pick up a rebuilt image)
+#   agents [N] stop       stop and remove the container for this directory
+#
+# N selects a separate container for the same directory (`agents 2`), with the
+# same mounts but its own processes and container filesystem. Omitted means 1.
 
 case "$(pwd)" in
 $HOME/projects/smartsuite | $HOME/projects/smartsuite/*)
@@ -111,17 +114,24 @@ esac
 
 image=mcfedr/agents
 
+instance=1
+if [[ "${1:-}" == <-> ]]; then
+    instance=$(( $1 ))
+    shift
+fi
+
 # Deterministic, docker-safe container name derived from the working directory.
 dir_hash=$(printf '%s' "$PWD" | shasum -a 256 | cut -c1-12)
 safe_base=$(printf '%s' "${PWD##*/}" | tr -c 'a-zA-Z0-9_.-' '-')
 container="agents-${safe_base}-${dir_hash}"
+(( instance > 1 )) && container+="-${instance}"
 
 case "${1:-}" in
 stop)
     if docker rm -f "$container" >/dev/null 2>&1; then
         echo "stopped $container"
     else
-        echo "no container for $PWD"
+        echo "no container $container for $PWD"
     fi
     exit 0
     ;;

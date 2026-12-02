@@ -12,6 +12,7 @@ This is a containerized development environment (`mcfedr/agents`) that bundles m
 make build      # Build the Docker image as mcfedr/agents
 make install    # Symlink the agents script to ~/.local/bin/agents
 agents          # Launch the containerized environment (from any directory)
+agents 2        # A second, separate container for the same directory
 ```
 
 There are no tests, linters, or CI pipelines in this project.
