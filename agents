@@ -124,7 +124,12 @@ fi
 dir_hash=$(printf '%s' "$PWD" | shasum -a 256 | cut -c1-12)
 safe_base=$(printf '%s' "${PWD##*/}" | tr -c 'a-zA-Z0-9_.-' '-')
 container="agents-${safe_base}-${dir_hash}"
-(( instance > 1 )) && container+="-${instance}"
+hostname="$safe_base"
+if (( instance > 1 )); then
+    container+="-${instance}"
+    hostname+="-${instance}"
+fi
+hostname+="-agents"
 
 case "${1:-}" in
 stop)
@@ -200,6 +205,7 @@ if [[ -z "$running" ]]; then
         -e CODEX_GITHUB_PERSONAL_ACCESS_TOKEN=$CODEX_GITHUB_PERSONAL_ACCESS_TOKEN \
         -e GITHUB_PERSONAL_ACCESS_TOKEN=$CODEX_GITHUB_PERSONAL_ACCESS_TOKEN \
         -e STARSHIP_HOSTNAME=1 \
+        --hostname "$hostname" \
         --group-add 0 \
         --cap-add=SYS_ADMIN \
         --security-opt seccomp=unconfined \
