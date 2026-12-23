@@ -182,6 +182,8 @@ COPY --chmod=755 chrome-devtools-mcp-host /usr/local/bin/chrome-devtools-mcp-hos
 # the bash setup lives in /etc.
 RUN echo "PATH=\"$PATH\"" > /etc/image-path.sh \
     && echo '. /etc/profile.d/toolchains.sh' >> /etc/bash.bashrc
+# COPY --chmod also applies to the directories it creates.
+RUN mkdir /etc/opencode
 COPY --chmod=644 toolchains.sh /etc/profile.d/toolchains.sh
 COPY --chmod=644 opencode.json /etc/opencode/opencode.json
 COPY --chmod=755 agent-service /usr/local/bin/agent-service

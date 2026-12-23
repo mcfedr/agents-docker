@@ -42,6 +42,7 @@ jobs:
           status() { curl -s -o /dev/null -w '%{http_code}' "$@" localhost:4096/api/session; }
           [ "$(status)" = 401 ]
           [ "$(status -u opencode:test)" = 200 ]
+          docker exec test cat /etc/opencode/opencode.json
           docker image ls
           # Login, interactive and BASH_ENV shells all have to find the toolchains.
           check='set -e; claude --version; opencode --version; kubectl version --client; cargo --version; command -v node; node --version; agy --version'
