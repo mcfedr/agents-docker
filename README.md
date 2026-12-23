@@ -193,7 +193,8 @@ kubectl -n claude-dev exec -it opencode-0 -- opencode auth login
 ```
 
 GitHub Actions builds the arm64 image on every push and weekly, and publishes `ghcr.io/mcfedr/agents-docker:<commit SHA>`.
-Builds of `main` are also `:latest`.
+Builds of `main` that pass
+the smoke test are also `:latest`.
 
 ## Customisation
 
