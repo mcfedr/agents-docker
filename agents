@@ -17,6 +17,7 @@ case "$(pwd)" in
 $HOME/projects/smartsuite | $HOME/projects/smartsuite/*)
     claude_dir=~/.claude_agents_smartsuite
     claude_json=~/.claude_agents_smartsuite.json
+    gemini_dir=~/.gemini_agents_smartsuite
     opencode_config=~/.config/opencode_agents_smartsuite
     opencode_share=~/.local/share/opencode_agents_smartsuite
     opencode_state=~/.local/state/opencode_agents_smartsuite
@@ -41,6 +42,7 @@ $HOME/projects/smartsuite | $HOME/projects/smartsuite/*)
 $HOME/projects/edrone | $HOME/projects/edrone/*)
     claude_dir=~/.claude_agents_edrone
     claude_json=~/.claude_agents_edrone.json
+    gemini_dir=~/.gemini_agents_edrone
     opencode_config=~/.config/opencode_agents_edrone
     opencode_share=~/.local/share/opencode_agents_edrone
     opencode_state=~/.local/state/opencode_agents_edrone
@@ -65,6 +67,7 @@ $HOME/projects/edrone | $HOME/projects/edrone/*)
 $HOME/projects | $HOME/projects/*)
     claude_dir=~/.claude_agents_ekreative
     claude_json=~/.claude_agents_ekreative.json
+    gemini_dir=~/.gemini_agents_ekreative
     opencode_config=~/.config/opencode_agents_ekreative
     opencode_share=~/.local/share/opencode_agents_ekreative
     opencode_state=~/.local/state/opencode_agents_ekreative
@@ -89,6 +92,7 @@ $HOME/projects | $HOME/projects/*)
 *)
     claude_dir=~/.claude_agents
     claude_json=~/.claude_agents.json
+    gemini_dir=~/.gemini_agents
     opencode_config=~/.config/opencode_agents
     opencode_share=~/.local/share/opencode_agents
     opencode_state=~/.local/state/opencode_agents
@@ -161,6 +165,7 @@ if [[ -z "$running" ]]; then
         -v ~/.claude/CLAUDE.md:/home/agent/.claude/CLAUDE.md:ro \
         -v $claude_json:/home/agent/.claude.json \
         -v ~/.codex_agents:/home/agent/.codex \
+        -v $gemini_dir:/home/agent/.gemini \
         -v $opencode_config:/home/agent/.config/opencode \
         -v $opencode_share:/home/agent/.local/share/opencode \
         -v $opencode_state:/home/agent/.local/state/opencode \

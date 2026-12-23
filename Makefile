@@ -98,6 +98,10 @@ install: docker-credhelpers
 	mkdir -p $(HOME_DIR)/.claude_agents_ekreative
 	mkdir -p $(HOME_DIR)/.claude_agents_edrone
 	mkdir -p $(HOME_DIR)/.codex_agents
+	mkdir -p $(HOME_DIR)/.gemini_agents
+	mkdir -p $(HOME_DIR)/.gemini_agents_smartsuite
+	mkdir -p $(HOME_DIR)/.gemini_agents_ekreative
+	mkdir -p $(HOME_DIR)/.gemini_agents_edrone
 	mkdir -p $(HOME_DIR)/.config/opencode_agents
 	mkdir -p $(HOME_DIR)/.config/opencode_agents_smartsuite
 	mkdir -p $(HOME_DIR)/.config/opencode_agents_ekreative

@@ -1,0 +1,39 @@
+#!/bin/bash
+set -e
+
+# Runs an agent as a service. The first argument picks the service. Without one it is Claude, and all arguments go to it.
+service=claude
+case "$1" in
+    claude|opencode) service=$1; shift ;;
+esac
+
+if [ "$service" = opencode ] && [ -z "$OPENCODE_PASSWORD" ]; then
+    echo "OPENCODE_PASSWORD is not set" >&2
+    exit 1
+fi
+
+# The agents run their commands in bash, which reads BASH_ENV when it is not interactive.
+export SHELL=/bin/bash BASH_ENV=/etc/profile.d/toolchains.sh DISABLE_AUTOUPDATER=1
+
+# Toolchains live in the home volume, so these only do work on first start.
+fnm default >/dev/null 2>&1 \
+    || { fnm install --lts --progress never && fnm default lts-latest; } \
+    || echo "Installing Node failed"
+rustup default >/dev/null 2>&1 \
+    || { rustup toolchain install stable --profile minimal -c clippy -c rustfmt && rustup default stable; } \
+    || echo "Installing Rust failed"
+
+if [ "$service" = claude ]; then
+    while ! claude auth status >/dev/null 2>&1; do
+        echo "Not logged in to Claude. Press enter to log in."
+        read -r
+        claude auth login || true
+    done
+    command=(claude remote-control --spawn=same-dir)
+else
+    command=(opencode serve --hostname 0.0.0.0 --port 4096)
+fi
+
+# Each session's shells pick their own Node version.
+eval "$(fnm env --log-level error --shell bash)"
+exec env -u FNM_MULTISHELL_PATH "${command[@]}" "$@"

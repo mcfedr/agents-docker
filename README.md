@@ -4,7 +4,7 @@ A containerised development environment that bundles multiple AI coding assistan
 
 ## Why use this?
 
-**One image, every tool.** Claude CLI, Gemini CLI, and OpenAI Codex are installed and ready to use alongside Node.js, Python, Go, AWS CLI, database clients, and more. No need to install or update each tool individually on your host machine.
+**One image, every tool.** Claude CLI, Antigravity CLI, and OpenAI Codex are installed and ready to use alongside Node.js, Python, Go, AWS CLI, database clients, and more. No need to install or update each tool individually on your host machine.
 
 **Isolated from your host.** The environment runs inside a container so tool versions, global packages, and shell configuration never conflict with your local setup. Upgrade or rebuild the image without touching your system.
 
@@ -85,7 +85,7 @@ This opens a zsh shell inside the container with `~/my-project` mounted at its o
 
 | Category | Tools |
 |---|---|
-| AI assistants | Claude CLI, Gemini CLI, OpenAI Codex |
+| AI assistants | Claude CLI, Antigravity CLI (`agy`), OpenAI Codex |
 | Languages & runtimes | Node.js, npm, pnpm, fnm (with corepack), Python 3, uv, Go |
 | Cloud & infrastructure | AWS CLI, Azure CLI (az), Teams CLI (teams), Google Cloud CLI (gcloud, gsutil, bq), GitHub CLI (gh), GitLab CLI (glab), Atlassian CLI (acli) |
 | Containers | docker CLI, docker compose, docker buildx (all driving the **host** daemon), docker-credential-ecr-login |
@@ -162,6 +162,40 @@ One trade-off: the opt-in extension and PWA tool categories need a pipe connecti
 
 > **Security:** the debugging port gives full control of that Chrome profile to anything that can reach it. It binds to the host's `127.0.0.1`, reachable from containers only via Docker Desktop's `host.docker.internal` route. Don't browse anything sensitive in that profile.
 
+## Running agents as services
+
+`agent-service` runs an agent as a long-lived service, for example in Kubernetes:
+
+| Command | Service |
+|---|---|
+| `agent-service claude` (default) | [Claude Code Remote Control](https://code.claude.com/docs/en/remote-control), driven from claude.ai/code or the Claude mobile app. Needs a TTY and stdin. |
+| `agent-service opencode` | [OpenCode](https://opencode.ai) server and web UI on port 4096. Needs `OPENCODE_PASSWORD`; the user is `opencode`. |
+
+Other arguments go to `claude remote-control` or `opencode serve`, e.g. `agent-service --permission-mode=auto`.
+
+```bash
+docker run -it --entrypoint tini -v claude-home:/home/agent -v "$PWD":/work -w /work \
+    ghcr.io/mcfedr/agents-docker -- agent-service claude
+```
+
+`/home/agent` holds logins, settings and history, so it must persist; give each service its own. The first start
+installs the current Node LTS and stable Rust there. OpenCode also reads `/etc/opencode/instructions/*.md`, if mounted.
+
+> **Security:** anyone with the OpenCode password can run commands in the container, as OpenCode allows nearly all
+> actions without asking by default.
+
+To deploy OpenCode, set the image tag in `k8s/opencode.yaml` to a built commit SHA, then:
+
+```bash
+kubectl -n claude-dev create secret generic opencode --from-literal=password="$(openssl rand -hex 24)"
+kubectl apply -f k8s/opencode.yaml
+kubectl -n claude-dev exec -it opencode-0 -- opencode auth login
+```
+
+GitHub Actions builds the arm64 image on every push and weekly, and publishes `ghcr.io/mcfedr/agents-docker:<commit SHA>`.
+Builds of `main` that pass
+the smoke test are also `:latest`.
+
 ## Customisation
 
 - **Tab colour** — Set the `IT2_TAB_COLOR` environment variable to a hex colour code (e.g. `FF0000` for red). The container defaults to red so you can visually distinguish it from host terminal tabs.
@@ -178,6 +212,7 @@ The `agents` script mounts these host paths into the container:
 | `~/.claude_agents` | `~/.claude` | read-write |
 | `~/.claude.json` | `~/.claude.json` | read-write |
 | `~/.codex_agents` | `~/.codex` | read-write |
+| `~/.gemini_agents` | `~/.gemini` (Antigravity CLI) | read-write |
 | `~/.aws_agents` | `~/.aws` | read-write |
 | `~/.docker_agents` | `~/.docker` | read-write |
 | `/var/run/docker.sock` | `/var/run/docker.sock` | read-write |
