@@ -36,6 +36,7 @@ RUN apt-get update \
     python3 \
     python3-dev \
     python3-venv \
+    tini \
     unzip \
     zsh \
     && rm -rf /var/lib/apt/lists/*
@@ -175,6 +176,15 @@ RUN uv tool install --managed-python aws-saml-auth \
 
 # chrome-devtools-mcp bridge to a Chrome running on the host (see script header).
 COPY --chmod=755 chrome-devtools-mcp-host /usr/local/bin/chrome-devtools-mcp-host
+
+# Running an agent as a service instead of an interactive shell. The home
+# directory is a volume there, which hides ~/.zshrc, and the agents use bash, so
+# the bash setup lives in /etc.
+RUN echo "PATH=\"$PATH\"" > /etc/image-path.sh \
+    && echo '. /etc/profile.d/toolchains.sh' >> /etc/bash.bashrc
+COPY --chmod=644 toolchains.sh /etc/profile.d/toolchains.sh
+COPY --chmod=644 opencode.json /etc/opencode/opencode.json
+COPY --chmod=755 agent-service /usr/local/bin/agent-service
 
 USER agent
 SHELL ["/bin/zsh", "-c"]

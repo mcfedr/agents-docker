@@ -162,6 +162,39 @@ One trade-off: the opt-in extension and PWA tool categories need a pipe connecti
 
 > **Security:** the debugging port gives full control of that Chrome profile to anything that can reach it. It binds to the host's `127.0.0.1`, reachable from containers only via Docker Desktop's `host.docker.internal` route. Don't browse anything sensitive in that profile.
 
+## Running agents as services
+
+`agent-service` runs an agent as a long-lived service, for example in Kubernetes:
+
+| Command | Service |
+|---|---|
+| `agent-service claude` (default) | [Claude Code Remote Control](https://code.claude.com/docs/en/remote-control), driven from claude.ai/code or the Claude mobile app. Needs a TTY and stdin. |
+| `agent-service opencode` | [OpenCode](https://opencode.ai) server and web UI on port 4096. Needs `OPENCODE_PASSWORD`; the user is `opencode`. |
+
+Other arguments go to `claude remote-control` or `opencode serve`, e.g. `agent-service --permission-mode=auto`.
+
+```bash
+docker run -it --entrypoint tini -v claude-home:/home/agent -v "$PWD":/work -w /work \
+    ghcr.io/mcfedr/agents-docker -- agent-service claude
+```
+
+`/home/agent` holds logins, settings and history, so it must persist; give each service its own. The first start
+installs the current Node LTS and stable Rust there. OpenCode also reads `/etc/opencode/instructions/*.md`, if mounted.
+
+> **Security:** anyone with the OpenCode password can run commands in the container, as OpenCode allows nearly all
+> actions without asking by default.
+
+To deploy OpenCode, set the image tag in `k8s/opencode.yaml` to a built commit SHA, then:
+
+```bash
+kubectl -n claude-dev create secret generic opencode --from-literal=password="$(openssl rand -hex 24)"
+kubectl apply -f k8s/opencode.yaml
+kubectl -n claude-dev exec -it opencode-0 -- opencode auth login
+```
+
+GitHub Actions builds the arm64 image on every push and weekly, and publishes `ghcr.io/mcfedr/agents-docker:<commit SHA>`.
+Builds of `main` are also `:latest`.
+
 ## Customisation
 
 - **Tab colour** — Set the `IT2_TAB_COLOR` environment variable to a hex colour code (e.g. `FF0000` for red). The container defaults to red so you can visually distinguish it from host terminal tabs.

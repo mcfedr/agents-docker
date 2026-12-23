@@ -15,11 +15,11 @@ agents          # Launch the containerized environment (from any directory)
 agents 2        # A second, separate container for the same directory
 ```
 
-There are no tests, linters, or CI pipelines in this project.
+GitHub Actions (`.github/workflows/build.yml`) builds the arm64 image, smoke tests it and pushes it to `ghcr.io/mcfedr/agents-docker`. There are no other tests or linters.
 
 ## Architecture
 
-The project has eight files:
+The main files are:
 
 - **Dockerfile** - Ubuntu 26.04 image. apt installs the system pieces, build toolchain and development headers; a Homebrew owned by the non-root `agent` user installs every tool (AI CLIs, language runtimes, cloud CLIs, shell utilities) in a single `brew install`; aws-saml-auth (no brew package) and keyring (which needs the CodeArtifact backend) are installed with uv; finally zsh is configured for `agent`.
 - **agents** - Zsh script that `exec docker run`s the image with volume mounts for the current directory (delegated), credentials (per-context SSH dir and gitconfig, npm, netrc as read-only), cloud configs (AWS, gcloud, Azure, Teams CLI, kubeconfig, GitHub CLI, GitLab CLI, Atlassian CLI), and tool state directories (`.claude_agents`, `.codex_agents`). Passes through iTerm2 and terminal environment variables. Requires `SYS_ADMIN` capability and unconfined seccomp for bubblewrap sandboxing.
@@ -28,6 +28,9 @@ The project has eight files:
 - **agents-chrome** - Host-side zsh script with two modes, each run by a launchd job. `connect` is spawned per connection on the host's `127.0.0.1:9333` (launchd socket activation): it kickstarts the browser job if needed and relays the connection with `nc` to Chrome's private port 9334. `serve` runs Chrome and quits it after 30 minutes with no established connection on 9334.
 - **com.mcfedr.agents-chrome.plist** / **com.mcfedr.agents-chrome-socket.plist** - launchd templates for `agents-chrome serve` and `agents-chrome connect`, bootstrapped from `/tmp` by `make chrome-start` and never installed into `~/Library/LaunchAgents`, so they do not survive logout.
 - **Makefile** - `build`/`install`, the `chrome*` targets that load and unload the host browser jobs, and `docker-credhelpers`.
+- **agent-service** - Runs `claude remote-control` or `opencode serve` as a service (used with `tini` as the entrypoint). `k8s/opencode.yaml` deploys the OpenCode one.
+- **toolchains.sh** - Bash setup (PATH, fnm), installed in `/etc/profile.d` and sourced by `/etc/bash.bashrc`.
+- **opencode.json** - System-wide OpenCode config, installed in `/etc/opencode`.
 
 ## Key Design Decisions
 
@@ -48,3 +51,4 @@ The project has eight files:
 - The Teams CLI (`@microsoft/teams.cli`, installed with brew's npm as it has no formula) keeps its MSAL token cache via `msal-node-extensions`, whose native module links `libsecret` even for its plaintext fallback, so apt installs `libsecret-1-0`. With no D-Bus secret service in the container it warns and stores tokens in plaintext in `~/.config/teams-cli/msal-cache.json`; on macOS they live in the Keychain, so a host login cannot be shared and each context logs in inside the container.
 - `USE_BUILTIN_RIPGREP=0` is set so Claude CLI uses the system-installed ripgrep rather than its bundled copy.
 - fnm is configured with `FNM_COREPACK_ENABLED=true` for automatic Node version management with corepack support.
+- Services mount a volume over `/home/agent`, which hides everything the image puts there, so anything they need belongs in `/etc` or `/usr/local`. `BASH_ENV` is set by `agent-service` rather than the image, so it doesn't affect bash scripts in the interactive container.
