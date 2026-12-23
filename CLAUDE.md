@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a containerized development environment (`mcfedr/agents`) that bundles multiple AI coding assistants (Claude CLI, Gemini CLI, OpenAI Codex) and general development tools into a single Ubuntu Docker image, with the tools installed through Homebrew. The `agents` script launches an interactive zsh shell inside the container with host credentials and the current working directory mounted in.
+This is a containerized development environment (`mcfedr/agents`) that bundles multiple AI coding assistants (Claude CLI, Antigravity CLI, OpenAI Codex) and general development tools into a single Ubuntu Docker image, with the tools installed through Homebrew. The `agents` script launches an interactive zsh shell inside the container with host credentials and the current working directory mounted in.
 
 ## Build and Run
 

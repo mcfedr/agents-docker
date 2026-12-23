@@ -4,7 +4,7 @@ A containerised development environment that bundles multiple AI coding assistan
 
 ## Why use this?
 
-**One image, every tool.** Claude CLI, Gemini CLI, and OpenAI Codex are installed and ready to use alongside Node.js, Python, Go, AWS CLI, database clients, and more. No need to install or update each tool individually on your host machine.
+**One image, every tool.** Claude CLI, Antigravity CLI, and OpenAI Codex are installed and ready to use alongside Node.js, Python, Go, AWS CLI, database clients, and more. No need to install or update each tool individually on your host machine.
 
 **Isolated from your host.** The environment runs inside a container so tool versions, global packages, and shell configuration never conflict with your local setup. Upgrade or rebuild the image without touching your system.
 
@@ -85,7 +85,7 @@ This opens a zsh shell inside the container with `~/my-project` mounted at its o
 
 | Category | Tools |
 |---|---|
-| AI assistants | Claude CLI, Gemini CLI, OpenAI Codex |
+| AI assistants | Claude CLI, Antigravity CLI (`agy`), OpenAI Codex |
 | Languages & runtimes | Node.js, npm, pnpm, fnm (with corepack), Python 3, uv, Go |
 | Cloud & infrastructure | AWS CLI, Azure CLI (az), Teams CLI (teams), Google Cloud CLI (gcloud, gsutil, bq), GitHub CLI (gh), GitLab CLI (glab), Atlassian CLI (acli) |
 | Containers | docker CLI, docker compose, docker buildx (all driving the **host** daemon), docker-credential-ecr-login |

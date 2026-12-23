@@ -132,6 +132,7 @@ RUN --mount=type=cache,target=/home/agent/.cache/Homebrew,uid=1000,gid=1000 \
     " \
     && brew install $formulae \
     anthropics/tap/ant \
+    antigravity-cli \
     azure-cli \
     claude-code \
     codex \
@@ -147,9 +148,7 @@ RUN gcloud components install gke-gcloud-auth-plugin cloud-sql-proxy --quiet
 # The Teams CLI has no brew formula. Its token cache module links libsecret
 # (from apt) even when it falls back to a plaintext file, as it does here
 # without a D-Bus secret service.
-#
-# Homebrew disabled its gemini-cli formula, but npm still has current releases.
-RUN npm install -g @google/gemini-cli @microsoft/teams.cli
+RUN npm install -g @microsoft/teams.cli
 
 # The working directory is bind-mounted from the host, where it is owned by the
 # host user's UID (e.g. 503) rather than the container's `agent` user. Docker
