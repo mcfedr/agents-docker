@@ -211,6 +211,7 @@ The `agents` script mounts these host paths into the container:
 | `~/.claude_agents` | `~/.claude` | read-write |
 | `~/.claude.json` | `~/.claude.json` | read-write |
 | `~/.codex_agents` | `~/.codex` | read-write |
+| `~/.gemini_agents` | `~/.gemini` (Antigravity CLI) | read-write |
 | `~/.aws_agents` | `~/.aws` | read-write |
 | `~/.docker_agents` | `~/.docker` | read-write |
 | `/var/run/docker.sock` | `/var/run/docker.sock` | read-write |
