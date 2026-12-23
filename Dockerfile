@@ -80,6 +80,7 @@ RUN git clone https://github.com/Homebrew/brew /home/linuxbrew/.linuxbrew/Homebr
 # Brew's own tools reach their dependencies through opt/ paths.
 RUN --mount=type=cache,target=/home/agent/.cache/Homebrew,uid=1000,gid=1000 \
     formulae=" \
+    anomalyco/tap/opencode-v2 \
     atlassian/acli/acli \
     atuin \
     awscli \
@@ -112,7 +113,6 @@ RUN --mount=type=cache,target=/home/agent/.cache/Homebrew,uid=1000,gid=1000 \
     netcat \
     nmap \
     node \
-    opencode \
     pandoc \
     php \
     pnpm \
