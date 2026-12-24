@@ -184,7 +184,7 @@ installs the current Node LTS and stable Rust there. OpenCode also reads `/etc/o
 > **Security:** anyone with the OpenCode password can run commands in the container, as OpenCode allows nearly all
 > actions without asking by default.
 
-To deploy OpenCode, set the image tag in `k8s/opencode.yaml` to a built commit SHA, then:
+To deploy OpenCode, set the image tag in `k8s/opencode.yaml` to a [release](https://github.com/mcfedr/agents-docker/releases), then:
 
 ```bash
 kubectl -n claude-dev create secret generic opencode --from-literal=password="$(openssl rand -hex 24)"
@@ -192,9 +192,17 @@ kubectl apply -f k8s/opencode.yaml
 kubectl -n claude-dev exec -it opencode-0 -- opencode auth login
 ```
 
-GitHub Actions builds the arm64 image on every push and weekly, and publishes `ghcr.io/mcfedr/agents-docker:<commit SHA>`.
-Builds of `main` that pass
-the smoke test are also `:latest`.
+## Releases
+
+GitHub Actions builds the image for arm64 and amd64 on every push, as `ghcr.io/mcfedr/agents-docker:<commit SHA>`. Builds of `main`
+that pass the smoke test are [released](https://github.com/mcfedr/agents-docker/releases), as `:v1.2.3` and `:latest`.
+Release tags never move, so use those in deployments.
+
+[git-cliff](https://git-cliff.org) picks the version and writes the notes from the
+[conventional commits](https://www.conventionalcommits.org) since the last release: `feat:` is a minor version, `feat!:`
+a major one, anything else a patch. `main` is also rebuilt every Monday to update the tools, as a patch release.
+
+`main` only takes squashed pull requests, and their titles have to be conventional commits.
 
 ## Customisation
 

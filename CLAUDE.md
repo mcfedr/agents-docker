@@ -15,7 +15,9 @@ agents          # Launch the containerized environment (from any directory)
 agents 2        # A second, separate container for the same directory
 ```
 
-GitHub Actions (`.github/workflows/build.yml`) builds the arm64 image, smoke tests it and pushes it to `ghcr.io/mcfedr/agents-docker`. There are no other tests or linters.
+GitHub Actions (`.github/workflows/build.yml`) builds the arm64 and amd64 images, smoke tests it and pushes it to `ghcr.io/mcfedr/agents-docker`. Builds of `main` are released, with the version and notes made by git-cliff (`cliff.toml`) from the commits. There are no other tests or linters.
+
+`main` only takes squashed pull requests, whose titles have to be conventional commits (`feat: ...`, `fix(scope): ...`, `feat!: ...`).
 
 ## Architecture
 
