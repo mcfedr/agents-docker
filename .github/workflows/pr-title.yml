@@ -1,0 +1,21 @@
+name: PR title
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  # Pull requests are squashed, so the title becomes the commit that git-cliff reads.
+  conventional-title:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          types='feat|fix|docs|chore|ci|build|refactor|test|perf|style|revert'
+          if [[ ! $TITLE =~ ^($types)(\([a-z0-9._/-]+\))?!?:\ [^[:space:]] ]]; then
+              echo "::error::The title has to look like 'feat: add a tool' or 'fix(agents): mount a folder'. Types: ${types//|/, }"
+              exit 1
+          fi

@@ -2,19 +2,34 @@ name: Build
 
 on:
   push:
+    branches: ["**"]
   schedule:
     - cron: "0 3 * * 1"
   workflow_dispatch:
+
+# One release at a time, so that they are numbered in order.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   IMAGE: ghcr.io/${{ github.repository }}
 
 jobs:
   build:
-    runs-on: ubuntu-24.04-arm
+    strategy:
+      matrix:
+        include:
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+          - arch: amd64
+            runner: ubuntu-24.04
+    runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
       packages: write
+    outputs:
+      versions: ${{ steps.test.outputs.versions }}
     steps:
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4
@@ -31,12 +46,13 @@ jobs:
           push: true
           provenance: false
           labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
-          tags: ${{ env.IMAGE }}:${{ github.sha }}
+          tags: ${{ env.IMAGE }}:${{ github.sha }}-${{ matrix.arch }}
       - name: Smoke test
+        id: test
         run: |
           docker run -d --name test --entrypoint tini -e OPENCODE_PASSWORD=test -p 4096:4096 -w /work \
             --tmpfs /home/agent:exec,uid=1000,gid=1000,mode=755 --tmpfs /work:exec,uid=1000,gid=1000,mode=755 \
-            "$IMAGE:${{ github.sha }}" -- agent-service opencode
+            "$IMAGE:${{ github.sha }}-${{ matrix.arch }}" -- agent-service opencode
           for _ in $(seq 60); do curl -sfo /dev/null localhost:4096/ && break; sleep 5; done
           docker logs test 2>&1 | sed 's/password .*/password ***/'
           status() { curl -s -o /dev/null -w '%{http_code}' "$@" localhost:4096/api/session; }
@@ -49,5 +65,84 @@ jobs:
           docker exec test bash -lc "$check"
           docker exec test bash -ic "$check"
           docker exec -e BASH_ENV=/etc/profile.d/toolchains.sh test bash -c "$check; bash -lc 'command -v node'"
-      - if: github.ref == 'refs/heads/main'
-        run: docker buildx imagetools create -t "$IMAGE:latest" "$IMAGE:${{ github.sha }}"
+          {
+            echo 'versions<<EOF'
+            docker exec test bash -c '
+              echo "- Claude Code $(claude --version | cut -d" " -f1)"
+              echo "- OpenCode $(opencode --version | sed "s/.* v//")"
+              echo "- Codex $(codex --version | sed "s/.* //")"
+              echo "- Antigravity $(agy --version | head -1)"
+              echo "- Node $(node --version)"
+              echo "- $(go version | sed -E "s/.*go([0-9.]+) .*/Go \1/")"
+              echo "- kubectl $(kubectl version --client -o json | jq -r .clientVersion.gitVersion)"'
+            echo EOF
+          } | tee -a "$GITHUB_OUTPUT"
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      packages: write
+    steps:
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - run: docker buildx imagetools create -t "$IMAGE:$GITHUB_SHA" "$IMAGE:$GITHUB_SHA-arm64" "$IMAGE:$GITHUB_SHA-amd64"
+
+  release:
+    if: github.ref == 'refs/heads/main'
+    needs: [build, publish]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Pick the version
+        id: version
+        run: |
+          previous=$(git tag --merged HEAD --list 'v*' --sort=-v:refname | head -1)
+          # Rebuilds put several tags on one commit, and git-cliff can't tell which is the newest. Only this checkout
+          # loses the others.
+          if [ -n "$previous" ]; then
+              for tag in $(git tag --points-at "$previous^{commit}"); do
+                  [ "$tag" = "$previous" ] || git tag -d "$tag"
+              done
+          fi
+          cliff() {
+              docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/app" -w /app orhunp/git-cliff:2.14.2 "$@"
+          }
+          version=$(cliff --bumped-version)
+          if [ "$version" = "$previous" ]; then
+              version="${previous%.*}.$((${previous##*.} + 1))"
+              echo "Rebuilt with the latest tools." > "$RUNNER_TEMP/notes.md"
+          else
+              cliff --unreleased --tag "$version" --strip all > "$RUNNER_TEMP/notes.md"
+          fi
+          printf '\n### Versions\n\n%s\n' "$VERSIONS" >> "$RUNNER_TEMP/notes.md"
+          if git rev-parse -q --verify "refs/tags/$version"; then
+              echo "$version has already been released" >&2
+              exit 1
+          fi
+          echo "version=$version" | tee -a "$GITHUB_OUTPUT"
+          cat "$RUNNER_TEMP/notes.md"
+        env:
+          VERSIONS: ${{ needs.build.outputs.versions }}
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Release
+        run: |
+          docker buildx imagetools create -t "$IMAGE:$VERSION" -t "$IMAGE:latest" "$IMAGE:$GITHUB_SHA"
+          gh release create "$VERSION" --target "$GITHUB_SHA" --title "$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
