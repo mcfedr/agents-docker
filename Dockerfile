@@ -126,9 +126,11 @@ RUN --mount=type=cache,target=/home/agent/.cache/Homebrew,uid=1000,gid=1000 \
     starship \
     terragrunt \
     tmux \
+    trivy \
     uv \
     vim \
     zsh-completions \
+    zstd \
     " \
     && brew install $formulae \
     anthropics/tap/ant \

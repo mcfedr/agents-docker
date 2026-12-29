@@ -7,116 +7,31 @@
 #
 # Usage:
 #   agents [N]            attach a shell (creating the container if needed)
-#   agents [N] restart    recreate the container (e.g. to pick up a rebuilt image)
+#   agents [N] restart    recreate the container (pulling the latest image)
 #   agents [N] stop       stop and remove the container for this directory
 #
 # N selects a separate container for the same directory (`agents 2`), with the
 # same mounts but its own processes and container filesystem. Omitted means 1.
+#
+# Containers run the latest release from GitHub, pulled whenever one is
+# created. AGENTS_IMAGE=mcfedr/agents runs a local `make build` instead.
 
-case "$(pwd)" in
-$HOME/projects/smartsuite | $HOME/projects/smartsuite/*)
-    claude_dir=~/.claude_agents_smartsuite
-    claude_json=~/.claude_agents_smartsuite.json
-    gemini_dir=~/.gemini_agents_smartsuite
-    opencode_config=~/.config/opencode_agents_smartsuite
-    opencode_share=~/.local/share/opencode_agents_smartsuite
-    opencode_state=~/.local/state/opencode_agents_smartsuite
-    gh_dir=~/.config/gh_agents_smartsuite
-    anthropic_dir=~/.config/anthropic_agents_smartsuite
-    kube_dir=~/.kube_agents_smartsuite
-    gcloud_dir=~/.config/gcloud_agents_smartsuite
-    azure_dir=~/.azure_agents_smartsuite
-    teams_dir=~/.config/teams-cli_agents_smartsuite
-    aws_dir=~/.aws_agents_smartsuite
-    docker_dir=~/.docker_agents_smartsuite
-    composer_dir=~/.composer_agents_smartsuite
-    glab_dir=~/.config/glab-cli_agents_smartsuite
-    atuin_config=~/.config/atuin_agents_smartsuite
-    atuin_share=~/.local/share/atuin_agents_smartsuite
-    netrc=~/.netrc_smartsuite
-    npmrc=~/.npmrc_smartsuite
-    terraformrc=~/.terraformrc_smartsuite
-    ssh_dir=~/.ssh_agents_smartsuite
-    gitconfig=~/.gitconfig_agents_smartsuite
-    ;;
-$HOME/projects/edrone | $HOME/projects/edrone/*)
-    claude_dir=~/.claude_agents_edrone
-    claude_json=~/.claude_agents_edrone.json
-    gemini_dir=~/.gemini_agents_edrone
-    opencode_config=~/.config/opencode_agents_edrone
-    opencode_share=~/.local/share/opencode_agents_edrone
-    opencode_state=~/.local/state/opencode_agents_edrone
-    gh_dir=~/.config/gh_agents_edrone
-    anthropic_dir=~/.config/anthropic_agents_edrone
-    kube_dir=~/.kube_agents_edrone
-    gcloud_dir=~/.config/gcloud_agents_edrone
-    azure_dir=~/.azure_agents_edrone
-    teams_dir=~/.config/teams-cli_agents_edrone
-    aws_dir=~/.aws_agents_edrone
-    docker_dir=~/.docker_agents_edrone
-    composer_dir=~/.composer_agents_edrone
-    glab_dir=~/.config/glab-cli_agents_edrone
-    atuin_config=~/.config/atuin_agents_edrone
-    atuin_share=~/.local/share/atuin_agents_edrone
-    netrc=~/.netrc_edrone
-    npmrc=~/.npmrc_edrone
-    terraformrc=~/.terraformrc_edrone
-    ssh_dir=~/.ssh_agents_edrone
-    gitconfig=~/.gitconfig_agents_edrone
-    ;;
-$HOME/projects | $HOME/projects/*)
-    claude_dir=~/.claude_agents_ekreative
-    claude_json=~/.claude_agents_ekreative.json
-    gemini_dir=~/.gemini_agents_ekreative
-    opencode_config=~/.config/opencode_agents_ekreative
-    opencode_share=~/.local/share/opencode_agents_ekreative
-    opencode_state=~/.local/state/opencode_agents_ekreative
-    gh_dir=~/.config/gh_agents_ekreative
-    anthropic_dir=~/.config/anthropic_agents_ekreative
-    kube_dir=~/.kube_agents_ekreative
-    gcloud_dir=~/.config/gcloud_agents_ekreative
-    azure_dir=~/.azure_agents_ekreative
-    teams_dir=~/.config/teams-cli_agents_ekreative
-    aws_dir=~/.aws_agents_ekreative
-    docker_dir=~/.docker_agents_ekreative
-    composer_dir=~/.composer_agents_ekreative
-    glab_dir=~/.config/glab-cli_agents_ekreative
-    atuin_config=~/.config/atuin_agents_ekreative
-    atuin_share=~/.local/share/atuin_agents_ekreative
-    netrc=~/.netrc_ekreative
-    npmrc=~/.npmrc_ekreative
-    terraformrc=~/.terraformrc_ekreative
-    ssh_dir=~/.ssh_agents_ekreative
-    gitconfig=~/.gitconfig_agents_ekreative
-    ;;
-*)
-    claude_dir=~/.claude_agents
-    claude_json=~/.claude_agents.json
-    gemini_dir=~/.gemini_agents
-    opencode_config=~/.config/opencode_agents
-    opencode_share=~/.local/share/opencode_agents
-    opencode_state=~/.local/state/opencode_agents
-    gh_dir=~/.config/gh_agents
-    anthropic_dir=~/.config/anthropic_agents
-    kube_dir=~/.kube_agents
-    gcloud_dir=~/.config/gcloud_agents
-    azure_dir=~/.azure_agents
-    teams_dir=~/.config/teams-cli_agents
-    aws_dir=~/.aws_agents
-    docker_dir=~/.docker_agents
-    composer_dir=~/.composer_agents
-    glab_dir=~/.config/glab-cli_agents
-    atuin_config=~/.config/atuin_agents
-    atuin_share=~/.local/share/atuin_agents
-    netrc=~/.netrc
-    npmrc=~/.npmrc
-    terraformrc=~/.terraformrc
-    ssh_dir=~/.ssh_agents
-    gitconfig=~/.gitconfig_agents
-    ;;
-esac
+# Each context gets its own credentials and tool state, kept in host paths with
+# the context's suffix. The rest of ~/projects is the ekreative context.
+contexts=(smartsuite edrone kidslox)
+ctx=
+if [[ "$PWD/" == "$HOME"/projects/* ]]; then
+    project=${${PWD#$HOME/projects/}%%/*}
+    if (( ${contexts[(Ie)$project]} )); then
+        ctx=_$project
+    else
+        ctx=_ekreative
+    fi
+fi
 
-image=mcfedr/agents
+image=${AGENTS_IMAGE:-ghcr.io/mcfedr/agents-docker:latest}
+pull=always
+[[ -n "$AGENTS_IMAGE" ]] && pull=missing
 
 instance=1
 if [[ "${1:-}" == <-> ]]; then
@@ -158,41 +73,42 @@ if [[ -z "$running" ]]; then
     [[ -n "$exists" ]] && docker rm -f "$container" >/dev/null 2>&1
     print -u2 "starting $container for $PWD"
     docker run -d --rm --name "$container" \
+        --pull "$pull" \
         --entrypoint sleep \
         -w "$PWD" \
         -v $(pwd):$(pwd):delegated \
-        -v $claude_dir:/home/agent/.claude \
+        -v ~/.claude_agents$ctx:/home/agent/.claude \
         -v ~/.claude/CLAUDE.md:/home/agent/.claude/CLAUDE.md:ro \
-        -v $claude_json:/home/agent/.claude.json \
+        -v ~/.claude_agents$ctx.json:/home/agent/.claude.json \
         -v ~/.codex_agents:/home/agent/.codex \
-        -v $gemini_dir:/home/agent/.gemini \
-        -v $opencode_config:/home/agent/.config/opencode \
-        -v $opencode_share:/home/agent/.local/share/opencode \
-        -v $opencode_state:/home/agent/.local/state/opencode \
-        -v $netrc:/home/agent/${netrc:t} \
-        -v $npmrc:/home/agent/${npmrc:t} \
-        -v $gitconfig:/home/agent/.gitconfig \
+        -v ~/.gemini_agents$ctx:/home/agent/.gemini \
+        -v ~/.config/opencode_agents$ctx:/home/agent/.config/opencode \
+        -v ~/.local/share/opencode_agents$ctx:/home/agent/.local/share/opencode \
+        -v ~/.local/state/opencode_agents$ctx:/home/agent/.local/state/opencode \
+        -v ~/.netrc$ctx:/home/agent/.netrc$ctx \
+        -v ~/.npmrc$ctx:/home/agent/.npmrc$ctx \
+        -v ~/.gitconfig_agents$ctx:/home/agent/.gitconfig \
         -v ~/.gitignore_global:/Users/mcfedr/.gitignore_global:ro \
-        -v $ssh_dir:/home/agent/.ssh \
-        -v $glab_dir:/home/agent/.config/glab-cli \
-        -v $gh_dir:/home/agent/.config/gh \
-        -v $anthropic_dir:/home/agent/.config/anthropic \
-        -v $kube_dir:/home/agent/.kube \
-        -v $gcloud_dir:/home/agent/.config/gcloud \
-        -v $azure_dir:/home/agent/.azure \
-        -v $teams_dir:/home/agent/.config/teams-cli \
+        -v ~/.ssh_agents$ctx:/home/agent/.ssh \
+        -v ~/.config/glab-cli_agents$ctx:/home/agent/.config/glab-cli \
+        -v ~/.config/gh_agents$ctx:/home/agent/.config/gh \
+        -v ~/.config/anthropic_agents$ctx:/home/agent/.config/anthropic \
+        -v ~/.kube_agents$ctx:/home/agent/.kube \
+        -v ~/.config/gcloud_agents$ctx:/home/agent/.config/gcloud \
+        -v ~/.azure_agents$ctx:/home/agent/.azure \
+        -v ~/.config/teams-cli_agents$ctx:/home/agent/.config/teams-cli \
         -v ~/.config/acli:/home/agent/.config/acli:ro \
-        -v $atuin_config:/home/agent/.config/atuin \
+        -v ~/.config/atuin_agents$ctx:/home/agent/.config/atuin \
         -v ~/.config/starship.toml:/home/agent/.config/starship.toml:ro \
-        -v $aws_dir:/home/agent/.aws \
-        -v $docker_dir:/home/agent/.docker \
-        -v $composer_dir:/home/agent/.composer \
+        -v ~/.aws_agents$ctx:/home/agent/.aws \
+        -v ~/.docker_agents$ctx:/home/agent/.docker \
+        -v ~/.composer_agents$ctx:/home/agent/.composer \
         -v /var/run/docker.sock:/var/run/docker.sock \
-        -v $atuin_share:/home/agent/.local/share/atuin \
+        -v ~/.local/share/atuin_agents$ctx:/home/agent/.local/share/atuin \
         -v ~/.config/direnv:/home/agent/.config/direnv:ro \
         -v ~/.local/share/direnv:/home/agent/.local/share/direnv \
         -v ~/.local/share/uv_agents:/home/agent/.local/share/uv \
-        -v $terraformrc:/home/agent/${terraformrc:t} \
+        -v ~/.terraformrc$ctx:/home/agent/.terraformrc$ctx \
         -v ~/.terraform_d_agents:/home/agent/.terraform.d \
         -v ~/.pnpm:/home/agent/.pnpm \
         -v ~/.local/share/fnm_agents/aliases:/home/agent/.local/share/fnm/aliases \
@@ -203,9 +119,9 @@ if [[ -z "$running" ]]; then
         -v ~/.cargo_agents:/home/agent/.cargo \
         -e PNPM_HOME=/home/agent/.pnpm \
         -e ATUIN_CONFIG_DIR=/home/agent/.config/atuin \
-        -e "NETRC=/home/agent/${netrc:t}" \
-        -e "NPM_CONFIG_USERCONFIG=/home/agent/${npmrc:t}" \
-        -e "TF_CLI_CONFIG_FILE=/home/agent/${terraformrc:t}" \
+        -e "NETRC=/home/agent/.netrc$ctx" \
+        -e "NPM_CONFIG_USERCONFIG=/home/agent/.npmrc$ctx" \
+        -e "TF_CLI_CONFIG_FILE=/home/agent/.terraformrc$ctx" \
         -e OLLAMA_HOST=http://host.docker.internal:11434 \
         -e CODEX_GITHUB_PERSONAL_ACCESS_TOKEN=$CODEX_GITHUB_PERSONAL_ACCESS_TOKEN \
         -e GITHUB_PERSONAL_ACCESS_TOKEN=$CODEX_GITHUB_PERSONAL_ACCESS_TOKEN \
@@ -218,7 +134,7 @@ if [[ -z "$running" ]]; then
         "$image" infinity >/dev/null
 elif [[ "$(docker image inspect --format '{{.Id}}' "$image" 2>/dev/null)" != \
         "$(docker inspect --format '{{.Image}}' "$container" 2>/dev/null)" ]]; then
-    print -u2 "note: $container predates the current $image build; run 'agents restart' to recreate it"
+    print -u2 "note: $container predates the current $image; run 'agents restart' to recreate it"
 fi
 
 # The container only sees Docker Desktop's VM network, so it cannot discover the
