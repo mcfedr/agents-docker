@@ -92,7 +92,7 @@ This opens a zsh shell inside the container with `~/my-project` mounted at its o
 | Kubernetes | kubectl, gke-gcloud-auth-plugin |
 | Databases | MySQL client, PostgreSQL 18 client, libpq headers, Cloud SQL Auth Proxy (cloud-sql-proxy) |
 | Geospatial | GDAL 3.13 + gdal-tools (`gdalinfo`, `ogr2ogr`), GEOS, PROJ, and their headers |
-| Linters & formatters | hadolint, shellcheck, shfmt, golangci-lint |
+| Linters & formatters | hadolint, shellcheck, shfmt, golangci-lint, trivy (Terraform/IaC misconfiguration scanning) |
 | Shell & productivity | zsh, starship, atuin, direnv, tmux, ripgrep, difftastic, jq, nano |
 
 ## Python native extensions
