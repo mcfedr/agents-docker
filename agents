@@ -64,6 +64,31 @@ $HOME/projects/edrone | $HOME/projects/edrone/*)
     ssh_dir=~/.ssh_agents_edrone
     gitconfig=~/.gitconfig_agents_edrone
     ;;
+$HOME/projects/kidslox | $HOME/projects/kidslox/*)
+    claude_dir=~/.claude_agents_kidslox
+    claude_json=~/.claude_agents_kidslox.json
+    gemini_dir=~/.gemini_agents_kidslox
+    opencode_config=~/.config/opencode_agents_kidslox
+    opencode_share=~/.local/share/opencode_agents_kidslox
+    opencode_state=~/.local/state/opencode_agents_kidslox
+    gh_dir=~/.config/gh_agents_kidslox
+    anthropic_dir=~/.config/anthropic_agents_kidslox
+    kube_dir=~/.kube_agents_kidslox
+    gcloud_dir=~/.config/gcloud_agents_kidslox
+    azure_dir=~/.azure_agents_kidslox
+    teams_dir=~/.config/teams-cli_agents_kidslox
+    aws_dir=~/.aws_agents_kidslox
+    docker_dir=~/.docker_agents_kidslox
+    composer_dir=~/.composer_agents_kidslox
+    glab_dir=~/.config/glab-cli_agents_kidslox
+    atuin_config=~/.config/atuin_agents_kidslox
+    atuin_share=~/.local/share/atuin_agents_kidslox
+    netrc=~/.netrc_kidslox
+    npmrc=~/.npmrc_kidslox
+    terraformrc=~/.terraformrc_kidslox
+    ssh_dir=~/.ssh_agents_kidslox
+    gitconfig=~/.gitconfig_agents_kidslox
+    ;;
 $HOME/projects | $HOME/projects/*)
     claude_dir=~/.claude_agents_ekreative
     claude_json=~/.claude_agents_ekreative.json

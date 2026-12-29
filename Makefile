@@ -88,7 +88,8 @@ docker-credhelpers:
 	merge $(HOME_DIR)/.docker_agents/config.json '$(CREDHELPERS)'; \
 	merge $(HOME_DIR)/.docker_agents_smartsuite/config.json '$(CREDHELPERS_SMARTSUITE)'; \
 	merge $(HOME_DIR)/.docker_agents_ekreative/config.json '$(CREDHELPERS_EKREATIVE)'; \
-	merge $(HOME_DIR)/.docker_agents_edrone/config.json '$(CREDHELPERS)'
+	merge $(HOME_DIR)/.docker_agents_edrone/config.json '$(CREDHELPERS)'; \
+	merge $(HOME_DIR)/.docker_agents_kidslox/config.json '$(CREDHELPERS)'
 
 .PHONY: build chrome-start chrome-stop chrome-status chrome-logs install docker-credhelpers
 
@@ -97,78 +98,96 @@ install: docker-credhelpers
 	mkdir -p $(HOME_DIR)/.claude_agents_smartsuite
 	mkdir -p $(HOME_DIR)/.claude_agents_ekreative
 	mkdir -p $(HOME_DIR)/.claude_agents_edrone
+	mkdir -p $(HOME_DIR)/.claude_agents_kidslox
 	mkdir -p $(HOME_DIR)/.codex_agents
 	mkdir -p $(HOME_DIR)/.gemini_agents
 	mkdir -p $(HOME_DIR)/.gemini_agents_smartsuite
 	mkdir -p $(HOME_DIR)/.gemini_agents_ekreative
 	mkdir -p $(HOME_DIR)/.gemini_agents_edrone
+	mkdir -p $(HOME_DIR)/.gemini_agents_kidslox
 	mkdir -p $(HOME_DIR)/.config/opencode_agents
 	mkdir -p $(HOME_DIR)/.config/opencode_agents_smartsuite
 	mkdir -p $(HOME_DIR)/.config/opencode_agents_ekreative
 	mkdir -p $(HOME_DIR)/.config/opencode_agents_edrone
+	mkdir -p $(HOME_DIR)/.config/opencode_agents_kidslox
 	mkdir -p $(HOME_DIR)/.local/share/opencode_agents
 	mkdir -p $(HOME_DIR)/.local/share/opencode_agents_smartsuite
 	mkdir -p $(HOME_DIR)/.local/share/opencode_agents_ekreative
 	mkdir -p $(HOME_DIR)/.local/share/opencode_agents_edrone
+	mkdir -p $(HOME_DIR)/.local/share/opencode_agents_kidslox
 	mkdir -p $(HOME_DIR)/.local/state/opencode_agents
 	mkdir -p $(HOME_DIR)/.local/state/opencode_agents_smartsuite
 	mkdir -p $(HOME_DIR)/.local/state/opencode_agents_ekreative
 	mkdir -p $(HOME_DIR)/.local/state/opencode_agents_edrone
+	mkdir -p $(HOME_DIR)/.local/state/opencode_agents_kidslox
 	mkdir -p $(HOME_DIR)/.aws_agents
 	mkdir -p $(HOME_DIR)/.aws_agents_smartsuite
 	mkdir -p $(HOME_DIR)/.aws_agents_ekreative
 	mkdir -p $(HOME_DIR)/.aws_agents_edrone
+	mkdir -p $(HOME_DIR)/.aws_agents_kidslox
 	mkdir -p $(HOME_DIR)/.docker_agents
 	mkdir -p $(HOME_DIR)/.docker_agents_smartsuite
 	mkdir -p $(HOME_DIR)/.docker_agents_ekreative
 	mkdir -p $(HOME_DIR)/.docker_agents_edrone
+	mkdir -p $(HOME_DIR)/.docker_agents_kidslox
 	mkdir -p $(HOME_DIR)/.composer_agents
 	mkdir -p $(HOME_DIR)/.composer_agents_smartsuite
 	mkdir -p $(HOME_DIR)/.composer_agents_ekreative
 	mkdir -p $(HOME_DIR)/.composer_agents_edrone
+	mkdir -p $(HOME_DIR)/.composer_agents_kidslox
 	mkdir -p $(HOME_DIR)/.azure_agents
 	mkdir -p $(HOME_DIR)/.azure_agents_smartsuite
 	mkdir -p $(HOME_DIR)/.azure_agents_ekreative
 	mkdir -p $(HOME_DIR)/.azure_agents_edrone
+	mkdir -p $(HOME_DIR)/.azure_agents_kidslox
 	mkdir -p $(HOME_DIR)/.config/teams-cli_agents
 	mkdir -p $(HOME_DIR)/.config/teams-cli_agents_smartsuite
 	mkdir -p $(HOME_DIR)/.config/teams-cli_agents_ekreative
 	mkdir -p $(HOME_DIR)/.config/teams-cli_agents_edrone
+	mkdir -p $(HOME_DIR)/.config/teams-cli_agents_kidslox
 	mkdir -p $(HOME_DIR)/.terraform_d_agents/plugin-cache
 	mkdir -p $(HOME_DIR)/.ssh_agents
 	mkdir -p $(HOME_DIR)/.ssh_agents_smartsuite
 	mkdir -p $(HOME_DIR)/.ssh_agents_ekreative
 	mkdir -p $(HOME_DIR)/.ssh_agents_edrone
+	mkdir -p $(HOME_DIR)/.ssh_agents_kidslox
 	mkdir -p $(HOME_DIR)/.config/glab-cli_agents
 	mkdir -p $(HOME_DIR)/.config/glab-cli_agents_smartsuite
 	mkdir -p $(HOME_DIR)/.config/glab-cli_agents_ekreative
 	mkdir -p $(HOME_DIR)/.config/glab-cli_agents_edrone
+	mkdir -p $(HOME_DIR)/.config/glab-cli_agents_kidslox
 	mkdir -p $(HOME_DIR)/.config/gh_agents
 	mkdir -p $(HOME_DIR)/.config/gh_agents_smartsuite
 	mkdir -p $(HOME_DIR)/.config/gh_agents_ekreative
 	mkdir -p $(HOME_DIR)/.config/gh_agents_edrone
+	mkdir -p $(HOME_DIR)/.config/gh_agents_kidslox
 	mkdir -p $(HOME_DIR)/.config/anthropic_agents
 	mkdir -p $(HOME_DIR)/.config/anthropic_agents_smartsuite
 	mkdir -p $(HOME_DIR)/.config/anthropic_agents_ekreative
 	mkdir -p $(HOME_DIR)/.config/anthropic_agents_edrone
+	mkdir -p $(HOME_DIR)/.config/anthropic_agents_kidslox
 	mkdir -p $(HOME_DIR)/.kube_agents
 	mkdir -p $(HOME_DIR)/.kube_agents_smartsuite
 	mkdir -p $(HOME_DIR)/.kube_agents_ekreative
 	mkdir -p $(HOME_DIR)/.kube_agents_edrone
+	mkdir -p $(HOME_DIR)/.kube_agents_kidslox
 	mkdir -p $(HOME_DIR)/.config/gcloud_agents
 	mkdir -p $(HOME_DIR)/.config/gcloud_agents_smartsuite
 	mkdir -p $(HOME_DIR)/.config/gcloud_agents_ekreative
 	mkdir -p $(HOME_DIR)/.config/gcloud_agents_edrone
+	mkdir -p $(HOME_DIR)/.config/gcloud_agents_kidslox
 	mkdir -p $(HOME_DIR)/.config/acli
 	mkdir -p $(HOME_DIR)/.config/atuin_agents
 	mkdir -p $(HOME_DIR)/.config/atuin_agents_smartsuite
 	mkdir -p $(HOME_DIR)/.config/atuin_agents_ekreative
 	mkdir -p $(HOME_DIR)/.config/atuin_agents_edrone
+	mkdir -p $(HOME_DIR)/.config/atuin_agents_kidslox
 	mkdir -p $(HOME_DIR)/.config/direnv
 	mkdir -p $(HOME_DIR)/.local/share/atuin_agents
 	mkdir -p $(HOME_DIR)/.local/share/atuin_agents_smartsuite
 	mkdir -p $(HOME_DIR)/.local/share/atuin_agents_ekreative
 	mkdir -p $(HOME_DIR)/.local/share/atuin_agents_edrone
+	mkdir -p $(HOME_DIR)/.local/share/atuin_agents_kidslox
 	mkdir -p $(HOME_DIR)/.local/share/direnv
 	mkdir -p $(HOME_DIR)/.local/share/uv_agents
 	mkdir -p $(HOME_DIR)/.pnpm_agents
@@ -182,24 +201,29 @@ install: docker-credhelpers
 	touch $(HOME_DIR)/.claude_agents_smartsuite.json
 	touch $(HOME_DIR)/.claude_agents_ekreative.json
 	touch $(HOME_DIR)/.claude_agents_edrone.json
+	touch $(HOME_DIR)/.claude_agents_kidslox.json
 	touch $(HOME_DIR)/.netrc
 	touch $(HOME_DIR)/.netrc_smartsuite
 	touch $(HOME_DIR)/.netrc_ekreative
 	touch $(HOME_DIR)/.netrc_edrone
+	touch $(HOME_DIR)/.netrc_kidslox
 	touch $(HOME_DIR)/.npmrc
 	touch $(HOME_DIR)/.npmrc_smartsuite
 	touch $(HOME_DIR)/.npmrc_ekreative
 	touch $(HOME_DIR)/.npmrc_edrone
+	touch $(HOME_DIR)/.npmrc_kidslox
 	touch $(HOME_DIR)/.gitconfig_agents
 	touch $(HOME_DIR)/.gitconfig_agents_smartsuite
 	touch $(HOME_DIR)/.gitconfig_agents_ekreative
 	touch $(HOME_DIR)/.gitconfig_agents_edrone
+	touch $(HOME_DIR)/.gitconfig_agents_kidslox
 	touch $(HOME_DIR)/.gitignore_global
 	touch $(HOME_DIR)/.config/starship.toml
 	touch $(HOME_DIR)/.terraformrc
 	touch $(HOME_DIR)/.terraformrc_smartsuite
 	touch $(HOME_DIR)/.terraformrc_ekreative
 	touch $(HOME_DIR)/.terraformrc_edrone
+	touch $(HOME_DIR)/.terraformrc_kidslox
 	touch $(HOME_DIR)/.claude/CLAUDE.md
 	ln -sfn $(CURDIR)/agents $(LOCAL_BIN)/agents
 	launchctl setenv OLLAMA_HOST "0.0.0.0:11434"

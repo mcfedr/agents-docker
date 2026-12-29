@@ -44,7 +44,7 @@ and Artifact Registry pulls work without an explicit `docker login`:
 |---|---|---|
 | `864514156870.dkr.ecr.us-east-2.amazonaws.com` | `ecr-login` | smartsuite |
 | `691282246055.dkr.ecr.us-east-1.amazonaws.com` | `ecr-login` | ekreative |
-| `europe-west1-docker.pkg.dev`, `us-east1-docker.pkg.dev` | `gcloud` | all (only these for edrone) |
+| `europe-west1-docker.pkg.dev`, `us-east1-docker.pkg.dev` | `gcloud` | all (only these for edrone and kidslox) |
 
 Each helper reads the *same per-context state the rest of the tooling uses* —
 `ecr-login` picks up the context's `~/.aws` mount and `docker-credential-gcloud`
@@ -241,6 +241,6 @@ The `agents` script mounts these host paths into the container:
 | `~/.local/share/atuin_agents` | `~/.local/share/atuin` | read-write |
 | `~/.local/share/direnv` | `~/.local/share/direnv` | read-write |
 
-Several of these are per-context: the `agents` script picks a `_smartsuite`, `_edrone` or `_ekreative` suffixed variant (e.g. `~/.aws_agents_smartsuite`, `~/.kube_agents_ekreative`) based on the working directory (`~/projects/smartsuite`, `~/projects/edrone`, then the rest of `~/projects`), falling back to the unsuffixed path shown above. `make install` creates every variant. Each context's `~/.ssh_agents_*` should hold only that context's keys, with its git key as the default `id_ed25519` (plus its own `config` and `known_hosts`), so an agent in one project cannot use another project's keys. Likewise each `~/.gitconfig_agents_*` is a complete standalone config with that context's identity.
+Several of these are per-context: the `agents` script picks a `_smartsuite`, `_edrone`, `_kidslox` or `_ekreative` suffixed variant (e.g. `~/.aws_agents_smartsuite`, `~/.kube_agents_ekreative`) based on the working directory (`~/projects/smartsuite`, `~/projects/edrone`, `~/projects/kidslox`, then the rest of `~/projects`), falling back to the unsuffixed path shown above. `make install` creates every variant. Each context's `~/.ssh_agents_*` should hold only that context's keys, with its git key as the default `id_ed25519` (plus its own `config` and `known_hosts`), so an agent in one project cannot use another project's keys. Likewise each `~/.gitconfig_agents_*` is a complete standalone config with that context's identity.
 
 Make sure these host paths exist before running `agents`, or remove the corresponding `-v` lines from the script for any you don't need.
