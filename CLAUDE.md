@@ -9,11 +9,14 @@ This is a containerized development environment (`mcfedr/agents`) that bundles m
 ## Build and Run
 
 ```bash
-make build      # Build the Docker image as mcfedr/agents
 make install    # Symlink the agents script to ~/.local/bin/agents
 agents          # Launch the containerized environment (from any directory)
 agents 2        # A second, separate container for the same directory
+make build      # Build the Docker image locally as mcfedr/agents
+AGENTS_IMAGE=mcfedr/agents agents restart   # Run the local build
 ```
+
+`agents` runs `ghcr.io/mcfedr/agents-docker:latest`, pulled whenever it creates a container.
 
 GitHub Actions (`.github/workflows/build.yml`) builds the arm64 and amd64 images, smoke tests it and pushes it to `ghcr.io/mcfedr/agents-docker`. Builds of `main` are released, with the version and notes made by git-cliff (`cliff.toml`) from the commits. There are no other tests or linters.
 

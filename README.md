@@ -68,9 +68,6 @@ It only ever adds entries — removing a registry means editing the file by hand
 ## Getting started
 
 ```bash
-# Build the image
-make build
-
 # Add the agents command to your PATH
 make install
 
@@ -80,6 +77,10 @@ agents
 ```
 
 This opens a zsh shell inside the container with `~/my-project` mounted at its original path. All changes you make to files are reflected on the host immediately.
+
+The container runs the latest [release](https://github.com/mcfedr/agents-docker/releases), `ghcr.io/mcfedr/agents-docker:latest`,
+which is pulled each time a container is created, so `agents restart` picks up a new release. To try a Dockerfile change
+before it is released, `make build` and run `AGENTS_IMAGE=mcfedr/agents agents restart`.
 
 ## What's included
 

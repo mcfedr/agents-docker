@@ -7,11 +7,14 @@
 #
 # Usage:
 #   agents [N]            attach a shell (creating the container if needed)
-#   agents [N] restart    recreate the container (e.g. to pick up a rebuilt image)
+#   agents [N] restart    recreate the container (pulling the latest image)
 #   agents [N] stop       stop and remove the container for this directory
 #
 # N selects a separate container for the same directory (`agents 2`), with the
 # same mounts but its own processes and container filesystem. Omitted means 1.
+#
+# Containers run the latest release from GitHub, pulled whenever one is
+# created. AGENTS_IMAGE=mcfedr/agents runs a local `make build` instead.
 
 # Each context gets its own credentials and tool state, kept in host paths with
 # the context's suffix. The rest of ~/projects is the ekreative context.
@@ -26,7 +29,9 @@ if [[ "$PWD/" == "$HOME"/projects/* ]]; then
     fi
 fi
 
-image=mcfedr/agents
+image=${AGENTS_IMAGE:-ghcr.io/mcfedr/agents-docker:latest}
+pull=always
+[[ -n "$AGENTS_IMAGE" ]] && pull=missing
 
 instance=1
 if [[ "${1:-}" == <-> ]]; then
@@ -68,6 +73,7 @@ if [[ -z "$running" ]]; then
     [[ -n "$exists" ]] && docker rm -f "$container" >/dev/null 2>&1
     print -u2 "starting $container for $PWD"
     docker run -d --rm --name "$container" \
+        --pull "$pull" \
         --entrypoint sleep \
         -w "$PWD" \
         -v $(pwd):$(pwd):delegated \
@@ -128,7 +134,7 @@ if [[ -z "$running" ]]; then
         "$image" infinity >/dev/null
 elif [[ "$(docker image inspect --format '{{.Id}}' "$image" 2>/dev/null)" != \
         "$(docker inspect --format '{{.Image}}' "$container" 2>/dev/null)" ]]; then
-    print -u2 "note: $container predates the current $image build; run 'agents restart' to recreate it"
+    print -u2 "note: $container predates the current $image; run 'agents restart' to recreate it"
 fi
 
 # The container only sees Docker Desktop's VM network, so it cannot discover the
