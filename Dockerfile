@@ -193,6 +193,10 @@ COPY --chmod=755 agent-service /usr/local/bin/agent-service
 USER agent
 SHELL ["/bin/zsh", "-c"]
 
+# iTerm2's SSH Integration (AGENTS_IT2) starts the login shell in $HOME, so
+# agents-ssh passes the directory to start in. First, so the hooks below see it.
+RUN echo '[[ -n "$AGENTS_CWD" ]] && cd "$AGENTS_CWD"; unset AGENTS_CWD' >> ~/.zshrc
+
 RUN echo 'eval "$(fnm env --use-on-cd --shell zsh)"' >> ~/.zshrc \
     && echo 'export FNM_COREPACK_ENABLED=true' >> ~/.zshrc
 

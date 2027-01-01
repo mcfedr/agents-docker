@@ -20,4 +20,4 @@ for name in ${=AGENTS_EXEC_ENV}; do
     env_args+=(-e "$name")
 done
 
-exec docker exec -it -w "$PWD" "${env_args[@]}" "$container" sh -c "$*"
+exec docker exec -it -w "$PWD" -e "AGENTS_CWD=$PWD" "${env_args[@]}" "$container" sh -c "$*"
