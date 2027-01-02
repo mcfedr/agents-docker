@@ -88,7 +88,7 @@ before it is released, `make build` and run `AGENTS_IMAGE=mcfedr/agents agents r
 |---|---|
 | AI assistants | Claude CLI, Antigravity CLI (`agy`), OpenAI Codex |
 | Languages & runtimes | Node.js, npm, pnpm, fnm (with corepack), Python 3, uv, Go |
-| Cloud & infrastructure | AWS CLI, Azure CLI (az), Teams CLI (teams), Google Cloud CLI (gcloud, gsutil, bq), GitHub CLI (gh), GitLab CLI (glab), Atlassian CLI (acli) |
+| Cloud & infrastructure | OpenTofu (`tofu`), Terraform, Terragrunt (uses Terraform; set `TG_TF_PATH=tofu` for OpenTofu), AWS CLI, Azure CLI (az), Teams CLI (teams), Google Cloud CLI (gcloud, gsutil, bq), GitHub CLI (gh), GitLab CLI (glab), Atlassian CLI (acli) |
 | Containers | docker CLI, docker compose, docker buildx (all driving the **host** daemon), docker-credential-ecr-login |
 | Kubernetes | kubectl, gke-gcloud-auth-plugin |
 | Databases | MySQL client, PostgreSQL 18 client, libpq headers, Cloud SQL Auth Proxy (cloud-sql-proxy) |

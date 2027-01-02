@@ -114,6 +114,7 @@ RUN --mount=type=cache,target=/home/agent/.cache/Homebrew,uid=1000,gid=1000 \
     netcat \
     nmap \
     node \
+    opentofu \
     pandoc \
     php \
     pnpm \
@@ -239,6 +240,9 @@ RUN echo 'export PATH="$HOME/.composer/vendor/bin:$PATH"' >> ~/.zshrc
 RUN echo 'export PATH="$PNPM_HOME/bin:$PATH"' >> ~/.zshrc
 
 ENV USE_BUILTIN_RIPGREP=0
+
+# Terragrunt prefers tofu when both are installed.
+ENV TG_TF_PATH=terraform
 
 WORKDIR /home/agent
 ENTRYPOINT ["zsh", "--login"]

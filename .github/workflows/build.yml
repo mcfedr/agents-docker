@@ -61,7 +61,7 @@ jobs:
           docker exec test cat /etc/opencode/opencode.json
           docker image ls
           # Login, interactive and BASH_ENV shells all have to find the toolchains.
-          check='set -e; claude --version; opencode --version; kubectl version --client; cargo --version; command -v node; node --version; agy --version'
+          check='set -e; claude --version; opencode --version; kubectl version --client; cargo --version; command -v node; node --version; agy --version; tofu version'
           docker exec test bash -lc "$check"
           docker exec test bash -ic "$check"
           docker exec -e BASH_ENV=/etc/profile.d/toolchains.sh test bash -c "$check; bash -lc 'command -v node'"
@@ -74,7 +74,8 @@ jobs:
               echo "- Antigravity $(agy --version | head -1)"
               echo "- Node $(node --version)"
               echo "- $(go version | sed -E "s/.*go([0-9.]+) .*/Go \1/")"
-              echo "- kubectl $(kubectl version --client -o json | jq -r .clientVersion.gitVersion)"'
+              echo "- kubectl $(kubectl version --client -o json | jq -r .clientVersion.gitVersion)"
+              echo "- OpenTofu $(tofu version -json | jq -r .terraform_version)"'
             echo EOF
           } | tee -a "$GITHUB_OUTPUT"
 
