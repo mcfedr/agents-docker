@@ -108,6 +108,7 @@ RUN --mount=type=cache,target=/home/agent/.cache/Homebrew,uid=1000,gid=1000 \
     kubernetes-cli \
     libpq \
     librsvg \
+    mongosh \
     mysql-client \
     nano \
     netcat \
