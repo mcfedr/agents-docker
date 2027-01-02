@@ -10,6 +10,8 @@
 #   agents [N] restart    recreate the container (pulling the latest image)
 #   agents [N] stop       stop and remove the container for this directory
 #
+# AGENTS_IT2=1 attaches through iTerm2's SSH Integration, so `it2` works inside.
+#
 # N selects a separate container for the same directory (`agents 2`), with the
 # same mounts but its own processes and container filesystem. Omitted means 1.
 #
@@ -154,15 +156,27 @@ fi
 
 # Attach an interactive login shell. Per-terminal variables are passed here (not
 # at create time) so each window gets its own current values.
-exec docker exec -it -w "$PWD" \
-    -e HOST_LAN_CIDR=$lan_cidr \
-    -e TERM=$TERM \
-    -e TERM_FEATURES=$TERM_FEATURES \
-    -e TERM_SESSION_ID=$TERM_SESSION_ID \
-    -e TERM_PROGRAM=$TERM_PROGRAM \
-    -e TERM_PROGRAM_VERSION=$TERM_PROGRAM_VERSION \
-    -e ITERM_PROFILE=$ITERM_PROFILE \
-    -e ITERM_SESSION_ID=$ITERM_SESSION_ID \
-    -e LC_TERMINAL_VERSION=$LC_TERMINAL_VERSION \
-    -e LC_TERMINAL=$LC_TERMINAL \
-    "$container" zsh --login
+export HOST_LAN_CIDR=$lan_cidr
+exec_env=(HOST_LAN_CIDR TERM TERM_FEATURES TERM_SESSION_ID TERM_PROGRAM
+    TERM_PROGRAM_VERSION ITERM_PROFILE ITERM_SESSION_ID LC_TERMINAL_VERSION
+    LC_TERMINAL)
+
+# AGENTS_IT2=1 attaches through iTerm2's SSH Integration instead, with
+# agents-ssh standing in for ssh, so `it2` (and the Claude Code integration's
+# hooks) can reach iTerm2. Once iTerm2 allows the connection, anything in the
+# container can drive every iTerm2 session.
+if [[ -n "$AGENTS_IT2" ]]; then
+    if (( ! $+commands[it2ssh] )); then
+        print -u2 "AGENTS_IT2 needs it2ssh, which iTerm2 puts on PATH in its sessions"
+        exit 1
+    fi
+    export AGENTS_EXEC_ENV="${exec_env[*]}"
+    export SSH=${0:A:h}/agents-ssh
+    exec it2ssh "$container"
+fi
+
+env_args=()
+for name in $exec_env; do
+    env_args+=(-e "$name")
+done
+exec docker exec -it -w "$PWD" "${env_args[@]}" "$container" zsh --login

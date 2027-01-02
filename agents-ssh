@@ -1,0 +1,23 @@
+#!/usr/bin/env zsh
+
+# The ssh that `agents` gives iTerm2's it2ssh when AGENTS_IT2 is set, so SSH
+# Integration runs over `docker exec` and `it2` works inside the container.
+# it2ssh runs it with no arguments to read ssh's usage, and otherwise as
+# `-t -- <container> <command words>`; like ssh, the words go to the far
+# side's shell as one string.
+
+(( $# )) || exec /usr/bin/ssh
+
+if [[ "$1" != -t || "$2" != -- || $# -lt 4 ]]; then
+    print -u2 "agents-ssh: unexpected arguments: $*"
+    exit 255
+fi
+container=$3
+shift 3
+
+env_args=()
+for name in ${=AGENTS_EXEC_ENV}; do
+    env_args+=(-e "$name")
+done
+
+exec docker exec -it -w "$PWD" -e "AGENTS_CWD=$PWD" "${env_args[@]}" "$container" sh -c "$*"
